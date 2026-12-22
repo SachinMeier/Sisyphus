@@ -1,0 +1,26 @@
+{
+  "name": "sisyphus",
+  "version": "1.0.0",
+  "description": "A six-key game about getting a stone up a hill. The first thing to learn is how to take a step. The second is how to stand still.",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "serve": "node serve.mjs",
+    "browser": "node test/browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.61.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}
