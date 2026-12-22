@@ -7,7 +7,7 @@ import { rollAway, shove, summit } from './summit.ts'
 // for the uphill axis of the pose. Left and right are the climber's own.
 export const STEP = 1 / 120
 export const FULL_LENGTH = 175
-export const PLAYTEST_LENGTH = 9.75
+export const PLAYTEST_LENGTH = 55.5
 const grace = 0.32
 const tipTime = 3
 const armRoom = 0.34

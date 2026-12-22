@@ -463,8 +463,9 @@ function checkClimb(length: number, minSeconds: number, maxSeconds: number) {
   }
 }
 
-test('Practiced playtest climbs take about 30 seconds and reset after the landing', () => {
-  checkClimb(PLAYTEST_LENGTH, 27, 33)
+test('Practiced playtest climbs take about 3 minutes and reset after the landing', () => {
+  assert.equal(new Simulation().length, PLAYTEST_LENGTH)
+  checkClimb(PLAYTEST_LENGTH, 175, 185)
 })
 
 test('Full climbs take 8–10 minutes and reset after the landing', () => {

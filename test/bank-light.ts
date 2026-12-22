@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { paintings } from '../src/art.ts'
 import { hill, wheat, positionHill } from '../src/land.ts'
+import { PLAYTEST_LENGTH } from '../src/sim.ts'
 
 export async function bankLight() {
   const art = await paintings()
@@ -16,7 +17,7 @@ export async function bankLight() {
   scene.add(land, field)
   const camera = new T.OrthographicCamera(-4.5, 4.5, 1, -1, 0.1, 6)
   function sample(travel: number, stalks: boolean) {
-    positionHill(land, field, travel, 9.75, 2, 0)
+    positionHill(land, field, travel, PLAYTEST_LENGTH, 2, 0)
     field.visible = stalks
     land.visible = !stalks
     // Look at the ears from the front and at the cut straw from above.
