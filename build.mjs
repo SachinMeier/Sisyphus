@@ -31,13 +31,14 @@ const imagePath = 'assets/sisyphus.jpg'
 const { width, height } = await sharp(imagePath).metadata()
 const imageAlt = 'Sisyphus pushes a massive boulder up a dirt path through golden wheat.'
 const description = 'A six-key game about getting a stone up a hill. The first thing to learn is how to take a step. The second is how to stand still.'
+const socialDescription = 'One must imagine Sisyphus QWOPy'
 const html = `<!doctype html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${site}">
 <meta property="og:title" content="Sisyphus">
-<meta property="og:description" content="${description}">
+<meta property="og:description" content="${socialDescription}">
 <meta property="og:image" content="${site}${imagePath}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="${width}">
@@ -45,7 +46,7 @@ const html = `<!doctype html><html lang="en"><head>
 <meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sisyphus">
-<meta name="twitter:description" content="${description}">
+<meta name="twitter:description" content="${socialDescription}">
 <meta name="twitter:image" content="${site}${imagePath}">
 <meta name="twitter:image:alt" content="${imageAlt}">
 <title>Sisyphus</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23201b20'/%3E%3Cpath d='M10 48L54 26M19 33A14 14 0 1 1 42 23A14 14 0 0 1 19 33' stroke='%23edb55d' stroke-width='4' fill='none'/%3E%3C/svg%3E">
