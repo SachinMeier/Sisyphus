@@ -1,6 +1,8 @@
 # Sisyphus
 
-Open [index.html](index.html) in a desktop browser with WebGL 2 and a keyboard. The entire game is inside the file. No installation or internet connection is needed to play.
+Open [index.html](index.html) in a browser with WebGL 2. The entire game is inside the file. No installation or internet connection is needed to play.
+
+On a phone or tablet, hold the device sideways. If the screen stays in portrait, the game rotates 90° clockwise. Hold the letters on either side of the wheat field to play. You can press several at once. On desktop, use the keyboard.
 
 ## Take a step
 
@@ -18,7 +20,7 @@ Hold **E + I** for a stronger, straighter push. With both legs driving evenly, *
 
 Plant both feet and settle to rest. On one foot, you have about a third of a second before the wobble builds. A level stance tips toward the raised knee after about three seconds, taking the stone with it. Plant the foot or grip low on the supporting side (**Q + I** or **P + E**). Gripping on the other side makes the tip worse.
 
-The stone rolls back when gravity overcomes your footing. A folded knee high on the hill can give way even with one foot planted. Get your feet down early enough to brake the stone or it will roll over you. Switching windows pauses the simulation. Press a movement key after returning.
+The stone rolls back when gravity overcomes your footing. A folded knee high on the hill can give way even with one foot planted. Get your feet down early enough to brake the stone or it will roll over you. Switching windows pauses the simulation. Press a key or touch a control after returning.
 
 ## Build and check
 
@@ -26,7 +28,7 @@ With a recent Node.js release that supports TypeScript type stripping, run `npm 
 
 - [Simulation](src/sim.ts) runs at 120 fixed steps per second. The default 55.5 m playtest climb takes about 3 minutes with practiced steps. To restore the 175 m course, change the constructor default to `FULL_LENGTH` and rebuild. Both courses gradually steepen from 14 to 27 degrees. Leg leverage, [palm contacts](src/grip.ts), tipping and grip use a reduced physical model. Joint positions follow the resulting contact state. This approximates balance and rolling without a full rigid-body solver.
 - [Figure](src/figure.ts) builds a textured relief mesh and a skeleton. [Landscape](src/land.ts) handles the rotating stone, path, banks, wheat and fixed outcrops. [View](src/view.ts) keeps the camera behind Sisyphus. After a [fall](src/fall.ts) or the [summit kick](src/summit.ts), the rolling stone fills the frame. The [fade](src/restart.ts) reveals him prone at the start, where he [pushes himself back up](src/recovery.ts).
-- [Input](src/main.ts) handles simultaneous keys and focus. [Audio](src/audio.ts) synthesizes the sounds after a key press.
+- [Input](src/main.ts) handles simultaneous keys, touches and focus. The [mobile layout](src/game.css) rotates the scene and controls together. [Audio](src/audio.ts) synthesizes the sounds after the first press.
 - [Tests](test/climb.test.ts) replay complete climbs and check balance, grip, slips, falls, held keys, resets, side reactions, timing and rest. Scripted timings are a calibration target. Individual players will vary.
 - [Art direction](docs/aesthetic-direction.md), [decision log](docs/decisions.md), [original implementation plan](docs/implementation-plan.md), [art prompts](docs/art-prompts.md) and [nine-pose study](art/poses.png) preserve the design history.
 

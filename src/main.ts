@@ -6,12 +6,15 @@ declare const SUMMIT_PREVIEW: boolean
 
 async function start() {
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!
+  const pad = document.querySelector<HTMLElement>('#controls')!
   const sim = new Simulation()
   if (SUMMIT_PREVIEW) sim.distance = sim.length - 0.095
   const audio = new Audio()
   const held = new Set<string>()
   const taps = new Set<string>()
-  const relevant = new Set<string>(controls)
+  const buttons = new Map<string, HTMLButtonElement>()
+  // A keyboard code or a pointer ID owns a press until that source lets go.
+  const presses = new Map<string | number, string>()
   let paused = document.hidden
   let last = performance.now()
   let remainder = 0
@@ -29,41 +32,72 @@ async function start() {
       sim.step(STEP, taps.size ? new Set([...held, ...taps]) : held)
       taps.clear()
       time += STEP
-      if (mode !== 'climb' && sim.mode === 'climb') time = 0
+      if (mode !== sim.mode) {
+        pad.hidden = sim.mode !== 'climb'
+        if (sim.mode === 'climb') time = 0
+      }
       remainder -= STEP
     }
   }
 
-  window.addEventListener('keydown', (event) => {
-    if (
-      !relevant.has(event.code) ||
-      event.altKey ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.isComposing ||
-      document.hidden
-    )
-      return
-    event.preventDefault()
-    if (event.repeat || held.has(event.code)) return
+  function press(source: string | number, code: string) {
+    if (document.hidden || presses.has(source)) return
+    presses.set(source, code)
+    if (held.has(code)) return
     advance(performance.now())
     if (paused) {
       last = performance.now()
       paused = false
     }
-    held.add(event.code)
-    taps.add(event.code)
+    held.add(code)
+    taps.add(code)
+    buttons.get(code)!.ariaPressed = 'true'
     audio.resume()
-  })
-  window.addEventListener('keyup', (event) => {
-    if (!held.has(event.code)) return
+  }
+  function release(source: string | number) {
+    const code = presses.get(source)
+    if (!code) return
+    presses.delete(source)
+    if ([...presses.values()].includes(code)) return
     advance(performance.now())
-    held.delete(event.code)
+    held.delete(code)
+    buttons.get(code)!.ariaPressed = 'false'
+  }
+
+  for (const code of controls) {
+    const button = document.createElement('button')
+    button.textContent = code.slice(3)
+    button.ariaPressed = 'false'
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return
+      event.preventDefault()
+      button.setPointerCapture(event.pointerId)
+      press(event.pointerId, code)
+    })
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+      button.addEventListener(event, (e) => release(e.pointerId))
+    buttons.set(code, button)
+    pad.append(button)
+  }
+  pad.addEventListener('contextmenu', (event) => event.preventDefault())
+  // Some mobile browsers grant audio playback only when a touch ends.
+  pad.addEventListener('pointerup', (event) => {
+    if (!paused && event.pointerType === 'touch') audio.resume()
   })
+
+  window.addEventListener('keydown', (event) => {
+    if (!buttons.has(event.code) || event.altKey || event.metaKey || event.ctrlKey || event.isComposing)
+      return
+    event.preventDefault()
+    if (!event.repeat) press(event.code, event.code)
+  })
+  window.addEventListener('keyup', (event) => release(event.code))
 
   function suspend() {
     paused = true
     taps.clear()
+    presses.clear()
+    for (const code of held) buttons.get(code)!.ariaPressed = 'false'
     held.clear()
     remainder = 0
     audio.pause()
@@ -81,6 +115,7 @@ async function start() {
 
   const draw = await createView(canvas)
   ready = true
+  pad.hidden = false
   last = performance.now()
   draw(sim, time)
   function frame() {
@@ -98,6 +133,6 @@ void start().catch((error) => {
   const message = document.createElement('p')
   message.id = 'error'
   message.textContent =
-    'The scene could not load. Open this file in a desktop browser with WebGL 2 and hardware acceleration enabled.'
+    'The scene could not load. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   document.body.appendChild(message)
 })

@@ -30,6 +30,7 @@ try {
   await p.waitForFunction(() => document.querySelector('canvas').width === 1216, null, {
     timeout: 15000,
   })
+  assert.equal(await p.locator('#controls button:visible').count(), 0)
   for (const [letters, duration, name] of [
     ['', 250, 'open'],
     ['q', 350, 'raise'],
@@ -46,6 +47,62 @@ try {
       assert.ok(image.length > 100000, 'Unexpectedly empty frame: ' + name)
     }
     for (const k of letters) await p.keyboard.up(k)
+  }
+  if (engine !== 'firefox') {
+    const url = p.url()
+    await p.close()
+    const phone = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    phone.on('pageerror', (e) => errors.push(String(e)))
+    await phone.goto(url)
+    await phone.waitForSelector('#controls button')
+    const buttons = phone.locator('#controls button')
+    assert.deepEqual(await buttons.allTextContents(), ['Q', 'P', 'W', 'O', 'E', 'I'])
+    for (const [width, height] of [[390, 844], [844, 390], [568, 320], [1024, 768]]) {
+      await phone.setViewportSize({ width, height })
+      const portrait = width < height
+      const canvas = await phone.locator('canvas').evaluate(c => [c.clientWidth, c.clientHeight])
+      assert.deepEqual(canvas, [Math.max(width, height), Math.min(width, height)])
+      const rects = await buttons.evaluateAll((nodes, rotated) => nodes.map(node => {
+        const r = node.getBoundingClientRect()
+        // Measure the button edges in the landscape game's coordinate system.
+        return rotated
+          ? { left: r.top, right: r.bottom, top: innerWidth - r.right, bottom: innerWidth - r.left }
+          : r.toJSON()
+      }), portrait)
+      for (const [i, rect] of rects.entries()) {
+        const edge = i % 2 ? canvas[0] - rect.left : rect.right
+        assert.ok(edge < canvas[0] * 0.2, 'Keep the controls along the sides')
+        assert.ok(rect.bottom - rect.top >= canvas[1] * 0.25, 'Large touch targets')
+        const center = (rect.top + rect.bottom) / 2
+        const row = Math.floor(i / 2)
+        assert.ok(Math.abs(center / canvas[1] - (row + 0.5) / 3) < 0.02, 'Even vertical spacing')
+      }
+    }
+    if (engine === 'chromium') {
+      await phone.setViewportSize({ width: 390, height: 844 })
+      const session = await phone.context().newCDPSession(phone)
+      const points = await buttons.evaluateAll(nodes => nodes.map((node, id) => {
+        const { x, y, width, height } = node.getBoundingClientRect()
+        return { id, x: x + width / 2, y: y + height / 2 }
+      }))
+      const touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const pressed = () => phone.locator('button[aria-pressed="true"]').allTextContents()
+      const [, , w, , e, i] = points
+      await touch('touchStart', w, e, i)
+      assert.deepEqual(await pressed(), ['W', 'E', 'I'])
+      await touch('touchEnd', w)
+      assert.deepEqual(await pressed(), ['E', 'I'])
+      await phone.keyboard.down('e')
+      await touch('touchCancel')
+      assert.deepEqual(await pressed(), ['E'])
+      await phone.keyboard.up('e')
+      assert.deepEqual(await pressed(), [])
+    }
+    console.log(engine + ' verified the mobile controls in portrait and landscape.')
   }
   assert.deepEqual(errors, [])
   assert.deepEqual(net, [])
