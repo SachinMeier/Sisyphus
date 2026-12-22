@@ -22,7 +22,7 @@ The stone rolls back when gravity overcomes your footing. A folded knee high on 
 
 ## Build and check
 
-With a recent Node.js release that supports TypeScript type stripping, run `npm ci`, then `npm run check`, `npm test` and `npm run build`. The build replaces the standalone HTML. For a loopback preview, `npm run serve` serves only the game on port 4173.
+With a recent Node.js release that supports TypeScript type stripping, run `npm ci`, then `npm run check`, `npm test` and `npm run build`. The build replaces the standalone HTML. For a loopback preview, `npm run serve` serves the game and its [social preview image](assets/sisyphus.jpg) on port 4173. The build uses the domain in `CNAME` for social links. The JPEG is only needed for link previews.
 
 - [Simulation](src/sim.ts) runs at 120 fixed steps per second. The default 55.5 m playtest climb takes about 3 minutes with practiced steps. To restore the 175 m course, change the constructor default to `FULL_LENGTH` and rebuild. Both courses gradually steepen from 14 to 27 degrees. Leg leverage, [palm contacts](src/grip.ts), tipping and grip use a reduced physical model. Joint positions follow the resulting contact state. This approximates balance and rolling without a full rigid-body solver.
 - [Figure](src/figure.ts) builds a textured relief mesh and a skeleton. [Landscape](src/land.ts) handles the rotating stone, path, banks, wheat and fixed outcrops. [View](src/view.ts) keeps the camera behind Sisyphus. After a [fall](src/fall.ts) or the [summit kick](src/summit.ts), the rolling stone fills the frame. The [fade](src/restart.ts) reveals him prone at the start, where he [pushes himself back up](src/recovery.ts).
